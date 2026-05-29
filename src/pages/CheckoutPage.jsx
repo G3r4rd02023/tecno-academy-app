@@ -56,13 +56,25 @@ const CheckoutPage = () => {
     setProcessing(true);
     setError('');
 
+    console.log('[CheckoutPage] Iniciando pago PayPal');
+    console.log('[CheckoutPage] itemType:', itemType);
+    console.log('[CheckoutPage] courseId:', courseId);
+    console.log('[CheckoutPage] packageId:', packageId);
+    console.log('[CheckoutPage] user:', user);
+    const token = localStorage.getItem('token');
+    console.log('[CheckoutPage] token existe:', !!token);
+
     try {
       let result;
       if (itemType === 'course') {
+        console.log('[CheckoutPage] Llamando a initiateCoursePayment con courseId:', courseId);
         result = await paymentService.initiateCoursePayment(courseId);
       } else {
+        console.log('[CheckoutPage] Llamando a initiatePackagePayment con packageId:', packageId);
         result = await paymentService.initiatePackagePayment(packageId);
       }
+
+      console.log('[CheckoutPage] Respuesta exitosa:', result);
 
       if (result.approvalUrl || result.ApprovalUrl) {
         window.location.href = result.approvalUrl || result.ApprovalUrl;
@@ -70,8 +82,16 @@ const CheckoutPage = () => {
         setError('No se pudo obtener la URL de pago de PayPal. Verifique su configuración.');
       }
     } catch (err) {
-      console.error('Payment error:', err);
-      console.error('Response data:', err.response?.data);
+      console.error('[CheckoutPage] Payment error:', err);
+      console.error('[CheckoutPage] Error name:', err.name);
+      console.error('[CheckoutPage] Error message:', err.message);
+      console.error('[CheckoutPage] Error stack:', err.stack);
+      console.error('[CheckoutPage] Error response status:', err.response?.status);
+      console.error('[CheckoutPage] Error response headers:', err.response?.headers);
+      console.error('[CheckoutPage] Error response data:', err.response?.data);
+      console.error('[CheckoutPage] Error request:', err.request);
+      console.error('[CheckoutPage] Error config:', err.config);
+      
       const msg = err.response?.data?.message || err.response?.data || 'Error al iniciar el pago';
       setError(typeof msg === 'string' ? msg : 'Error al iniciar el pago');
     } finally {
